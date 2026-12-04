@@ -69,11 +69,18 @@
       var w = { id: 'u:ph:' + hash(no.toLowerCase()), deck: 'mine', cat: 'Mine', no: no.slice(0, 160), uk: uk.slice(0, 160), ex: '', exUk: '', fact: item.res.note ? String(item.res.note).slice(0, 200) : '' };
       var isNew = O.addWord(w); if (isNew) { O.state.xp += 3; O.save(); } return isNew;
     }
+    function shortPh(item) { var no = noSide(item).trim(); return no.length <= 40 && no.split(/\s+/).length <= 4; }
+    function addIdioms(item) {
+      var n = 0; ((item.res.idioms || [])).forEach(function (i) {
+        var no = String(i.no || '').trim().slice(0, 80), uk = String(i.uk || '').trim().slice(0, 100); if (!no || !uk) return;
+        if (O.addWord({ id: 'u:id:' + hash(no.toLowerCase()), deck: 'mine', cat: 'Mine', no: no, uk: uk, ex: '', exUk: '', fact: 'Ідіома/вислів' })) { n++; O.state.xp += 3; }
+      }); if (n) O.save(); return n;
+    }
     function addAll(item, st) {
       var words = (item.res.words && item.res.words.length ? item.res.words : noSide(item).split(/[^A-Za-zÆØÅæøå'’-]+/)).filter(function (x) { return x && x.length > 1; });
       var seen = {}, list = words.filter(function (x) { var k = x.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 20), added = 0, skipped = 0, i = 0;
       function step() {
-        if (i >= list.length) { st.textContent = 'Додано слів: ' + added + (skipped ? ' · без ШІ не вдалося: ' + skipped : ''); if (added) O.sfx('ok'); return; }
+        if (i >= list.length) { st.textContent = (item._idm ? 'Ідіом: ' + item._idm + ' · ' : '') + 'Додано слів: ' + added + (skipped ? ' · без ШІ не вдалося: ' + skipped : ''); if (added) O.sfx('ok'); return; }
         var wd = list[i++], loc = O.localLookup(wd); st.textContent = 'Додаю ' + i + '/' + list.length + '…';
         if (loc) { if (O.addWord(loc)) added++; return step(); }
         var c = item.entries && item.entries[wd.toLowerCase()];
@@ -84,7 +91,7 @@
     function bindExtras(item) {
       var b1 = res.querySelector('[data-addph]'), b2 = res.querySelector('[data-addall]'), st = res.querySelector('#addst');
       if (b1) b1.onclick = function () { if (addPhrase(item)) { O.toast('Фразу додано в картки'); O.sfx('ok'); b1.disabled = true; b1.textContent = '✓ У картках'; } else { st.textContent = 'Вже в картках'; } };
-      if (b2) b2.onclick = function () { b2.disabled = true; addAll(item, st); };
+      if (b2) b2.onclick = function () { b2.disabled = true; item._idm = addIdioms(item); addAll(item, st); };
       var rx = res.querySelector('#reacts'), gb = res.querySelector('#gifbox'); if (!rx) return; item.react = item.react || {};
       function drawR() {
         rx.innerHTML = ''; EMO.forEach(function (e) { var n = item.react[e] || 0, b = O.el('button', 'chip' + (n ? ' on' : ''), e + (n ? ' ' + n : '')); b.onclick = function () { if (item.react[e]) delete item.react[e]; else item.react[e] = 1; O.save(); O.sfx && O.sfx('ok'); drawR(); }; rx.appendChild(b); });
@@ -157,7 +164,7 @@
       cur = item; var r = item.res, h = '<div class="panel"><div class="dim small">' + (r.src === 'uk' ? 'укр → норв' : 'норв → укр') + '</div><div class="big">' + O.esc(r.translation) + '</div>' +
         (r.literal ? '<div class="dim">Буквально: ' + O.esc(r.literal) + '</div>' : '') + (r.note ? '<div class="fact">' + O.esc(r.note) + '</div>' : '') +
         '<input class="tcn" maxlength="300" placeholder="Коментар до цього перекладу (контекст, нагадування)…" value="' + O.esc(item.ctx || '') + '"><div class="row"><button class="btn ghost" data-say-t="' + (r.src === 'uk' ? 'tr' : 'q') + '">🔊 ' + (r.src === 'uk' ? 'Норвезькою' : 'Прослухати') + '</button></div></div>' + hlPanel(item);
-      h += '<div class="panel"><div class="row"><button class="btn" data-addph>＋ Фразу в картки</button><button class="btn ghost" data-addall>＋ Усі слова в словник</button><span class="dim small" id="addst"></span></div>' +
+      h += '<div class="panel"><div class="row">' + (shortPh(item) ? '<button class="btn ghost" data-addph>＋ Фразу</button>' : '') + '<button class="btn" data-addall>＋ Слова й ідіоми в картки</button><span class="dim small" id="addst"></span></div>' + (shortPh(item) ? '' : '<div class="dim small">Довге речення цілком у картки не додаю: окремо слова та ідіоми.</div>') +
         '<div class="reacts" id="reacts"></div><div id="gifbox"></div></div>';
       if (r.idioms.length) h += '<div class="panel"><h4 style="margin-top:0">Ідіоми й вислови</h4>' + r.idioms.map(function (i) { return '<div class="mrow"><span class="no">' + O.esc(i.no) + '</span><span class="dim">' + O.esc(i.uk) + '</span></div>'; }).join('') + '</div>';
       if (r.entry && r.entry.lemma && r.entry.meanings.length) h += entryHtml(r.entry, 'e0');
