@@ -83,14 +83,8 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(94,242,194,.22
 .synchip.out{opacity:0;transform:translateY(8px)}
 @keyframes chipIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 .syng svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
-.syng .ln{stroke:rgba(127,127,127,.45);fill:none}
-.syng .nd circle{fill:none;stroke:var(--accent,#3b82f6);stroke-width:1.6}
-.syng .nd.in circle{fill:var(--accent,#3b82f6)}
-.syng .nd.fresh circle{animation:pulse 1.8s ease-in-out infinite}
-.syng .nd text{font-size:9px;fill:currentColor}
 @keyframes pulse{50%{stroke-width:3.4;opacity:.6}}
-@media (prefers-reduced-motion:reduce){.medal,.synchip,.syng .nd.fresh circle{animation:none}}
-
+@media (prefers-reduced-motion:reduce){.medal,.synchip{animation:none}}
 /* ---- Фрази за часом доби ---- */
 .phr .phrow{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(127,127,127,.18)}
 .phr .phrow>span{flex:1;min-width:0}
@@ -196,3 +190,14 @@ body.shake-on .aifab{display:none!important}
 .rbar{background:var(--bg);border-radius:12px;box-shadow:0 -8px 14px -6px var(--bg);padding-top:8px}
 @media(max-width:760px){.rbar{bottom:-12px;padding-bottom:8px}}
 .rlh{margin:22px 0 6px;font-size:1em;color:var(--dim,#8a93a6)}
+
+/* граф «звідки слова» */
+.syng svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.syng .sn rect{fill:rgba(127,127,127,.12);stroke:currentColor;stroke-opacity:.25;cursor:pointer}.syng .sn text{font-size:11px;fill:currentColor;pointer-events:none}.syng .sn .c{opacity:.65}
+.syng .sn.s-tr rect{stroke:var(--accent,#3b82f6);stroke-opacity:.8}.syng .sn.s-rd rect{stroke:var(--accent2,#34d399);stroke-opacity:.8}.syng .sn.s-ai rect{stroke:#b78cf0;stroke-opacity:.8}.syng .sn.s-pr rect{stroke:#f0b24a;stroke-opacity:.8}
+.syng .sn.sel rect{fill:rgba(127,127,127,.28)}
+.syng .se{fill:none;opacity:.55}.syng .se.s-tr{stroke:var(--accent,#3b82f6)}.syng .se.s-rd{stroke:var(--accent2,#34d399)}.syng .se.s-ai{stroke:#b78cf0}.syng .se.s-pr{stroke:#f0b24a}
+.syng .arc{fill:none;stroke:currentColor;opacity:.4;stroke-dasharray:3 2}
+.syng .off{opacity:.12}.syng .se.off,.syng .arc.off{opacity:.07}
+.syng .wd{cursor:pointer}.syng .wd circle{fill:none;stroke:var(--accent,#3b82f6);stroke-width:1.6}.syng .wd.card circle{fill:var(--accent,#3b82f6)}.syng .wd.dict path{fill:var(--accent,#3b82f6)}.syng .wd text{font-size:11px;fill:currentColor}.syng .wd.sel text{font-weight:600}
+.syng .syi{min-height:2.6em;margin-top:6px}.syng .sleg{margin-top:6px}
