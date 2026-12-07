@@ -47,7 +47,9 @@
     var due = q.due.map(function (c) { return c.id; });
     if (opts.weak) due = Object.keys(have).filter(function (k) { return have[k].lapses >= 2 || have[k].leech; });
     var cap = Math.max(6, st.sessionLen * 3), queue = [];
-    var f = fresh.slice(), d = due.slice();
+    var pri = opts.weak ? [] : Object.keys(have).filter(function (k) { return have[k].pri && !have[k].susp && O.wordById[k]; }).sort(function (a, b) { return have[b].pri - have[a].pri; }).slice(0, Math.min(10, cap));
+    fresh = fresh.filter(function (id) { return pri.indexOf(id) < 0; }); due = due.filter(function (id) { return pri.indexOf(id) < 0; });
+    var f = fresh.slice(), d = due.slice(); queue = pri.slice();
     while ((f.length || d.length) && queue.length < cap) { if (d.length) queue.push(d.shift()); if (d.length && queue.length < cap) queue.push(d.shift()); if (f.length && queue.length < cap) queue.push(f.shift()); }
     S = { root: root, queue: queue, total: queue.length, i: 0, ok: 0, bad: 0, newSeen: 0, t0: Date.now(), tq: 0, requeued: {} };
     if (!queue.length) { root.innerHTML = '<div class="panel center"><h2>Усе повторено 🎉</h2><p class="dim">Нічого не прострочено, і денний ліміт нових слів вичерпано. Повернись пізніше або додай слова з читалки.</p></div>'; return; }

@@ -55,7 +55,7 @@
       var add = pop.querySelector('[data-add]'); if (add) add.onclick = function () {
         var w = info.id && O.wordById[info.id] ? O.wordById[info.id] : { id: 'u:' + (info.lemma || info.no).toLowerCase(), deck: 'mine', cat: 'Mine', art: info.art || '', no: info.lemma || info.no, uk: info.uk, ex: info.ex || '', exUk: info.exUk || '', fact: 'З тексту: ' + cur.title, multi: false };
         O.state.cache[tok] = { id: w.id, lemma: w.no, uk: w.uk, art: w.art, ex: w.ex, exUk: w.exUk };
-        if (O.addWord(w)) { O.toast('Додано: ' + w.no); O.state.xp += 5; } pop.remove(); paint(root);
+        if (O.addWord(w, { pri: true })) { O.toast('Додано: ' + w.no); O.state.xp += 5; } pop.remove(); paint(root);
       };
     }
     document.body.appendChild(pop);
@@ -97,7 +97,7 @@
     };
     function addAll(cb, quiet, max) {
       var added = 0, todo = (cur.unk || []).slice(0, max || 15), p = Promise.resolve(); if (!todo.length) { if (!quiet) O.toast('Невідомих слів немає'); return cb && cb(0); }
-      todo.forEach(function (tok) { p = p.then(function () { var w = O.localLookup(tok); if (w) { if (O.addWord(w)) added++; return; } return O.aiJson('Ти словник норвезької. Лише JSON: {"lemma":"","art":"","uk":"","ex":"","exUk":""}.', [{ role: 'user', content: 'Слово: ' + tok }], 300).then(function (j) { var lem = String(j.lemma || tok).toLowerCase(); var nw = { id: 'u:' + lem, deck: 'mine', cat: 'Mine', art: ['en', 'ei', 'et'].indexOf(j.art) >= 0 ? j.art : '', no: lem, uk: String(j.uk || ''), ex: String(j.ex || ''), exUk: String(j.exUk || ''), fact: 'З тексту: ' + cur.title, multi: false }; if (nw.uk && O.addWord(nw)) { added++; O.state.cache[tok] = { id: nw.id, lemma: nw.no, uk: nw.uk, art: nw.art, ex: nw.ex, exUk: nw.exUk }; } }).catch(function () { }); }); });
+      todo.forEach(function (tok) { p = p.then(function () { var w = O.localLookup(tok); if (w) { if (O.addWord(w, { pri: true })) added++; return; } return O.aiJson('Ти словник норвезької. Лише JSON: {"lemma":"","art":"","uk":"","ex":"","exUk":""}.', [{ role: 'user', content: 'Слово: ' + tok }], 300).then(function (j) { var lem = String(j.lemma || tok).toLowerCase(); var nw = { id: 'u:' + lem, deck: 'mine', cat: 'Mine', art: ['en', 'ei', 'et'].indexOf(j.art) >= 0 ? j.art : '', no: lem, uk: String(j.uk || ''), ex: String(j.ex || ''), exUk: String(j.exUk || ''), fact: 'З тексту: ' + cur.title, multi: false }; if (nw.uk && O.addWord(nw)) { added++; O.state.cache[tok] = { id: nw.id, lemma: nw.no, uk: nw.uk, art: nw.art, ex: nw.ex, exUk: nw.exUk }; } }).catch(function () { }); }); });
       p.then(function () { O.save(); if (!quiet || added) O.toast('Додано слів: ' + added); paint(root); if (cb) cb(added); });
     }
     root.querySelector('#radd').onclick = function () { addAll(); };

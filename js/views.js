@@ -20,7 +20,7 @@
     root.querySelector('#wq').oninput = function (e) { f.q = e.target.value; draw(); }; root.querySelector('#wd').onchange = function (e) { f.deck = e.target.value; draw(); }; root.querySelector('#ws').onchange = function (e) { f.st = e.target.value; draw(); };
     root.querySelector('#wl').onclick = function (e) {
       var row = e.target.closest('.mrow'); if (!row) return; var w = O.wordById[row.getAttribute('data-id')];
-      if (e.target.hasAttribute('data-say')) O.speak(w.no); else if (e.target.hasAttribute('data-add')) { O.addWord(w); draw(); } else if (e.target.hasAttribute('data-susp')) { var c = O.card(w.id); c.susp = !c.susp; O.save(); draw(); }
+      if (e.target.hasAttribute('data-say')) O.speak(w.no); else if (e.target.hasAttribute('data-add')) { O.addWord(w, { pri: true }); draw(); } else if (e.target.hasAttribute('data-susp')) { var c = O.card(w.id); c.susp = !c.susp; O.save(); draw(); }
     };
     draw();
   };

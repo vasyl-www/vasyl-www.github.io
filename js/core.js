@@ -61,14 +61,23 @@
   /* ---- Картки ---- */
   O.card = function (id) { return O.state.cards[id]; };
   O.ensureCard = function (id) { if (!O.state.cards[id]) O.state.cards[id] = O.srs.newCard(id, Date.now()); return O.state.cards[id]; };
-  O.addWord = function (w) {
+  /* opts.pri: користувач сам натиснув «додати» — картка отримує пріоритет у черзі повторення */
+  O.addWord = function (w, opts) {
     if (!O.wordById[w.id]) { O.state.userWords[w.id] = w; O.registerWords(); }
-    var had = !!O.state.cards[w.id]; O.ensureCard(w.id); if (!had && O.mind) { O.mind.met(w.id); O.mind.ev('add', { id: w.id }); } O.save(); return !had;
+    var had = !!O.state.cards[w.id]; O.ensureCard(w.id); if (opts && opts.pri) O.state.cards[w.id].pri = Date.now(); if (!had && O.mind) { O.mind.met(w.id); O.mind.ev('add', { id: w.id }); } O.save(); return !had;
+  };
+  /* Автословник: слово відоме застосунку (читалка, генератор текстів), але картки не створює */
+  O.dictAdd = function (w) {
+    if (!w || !w.id || !w.no) return false;
+    if (!O.wordById[w.id]) { O.state.userWords[w.id] = w; O.registerWords(); }
+    var s = O.state.seenW = O.state.seenW || {}, isNew = !s[w.id] && !O.state.cards[w.id]; if (!s[w.id]) s[w.id] = Date.now();
+    var lem = String(w.no).toLowerCase(); if (!/\s/.test(lem) && !O.state.cache[lem]) O.state.cache[lem] = { id: w.id, lemma: w.no, uk: w.uk, art: w.art || '', ex: w.ex || '', exUk: w.exUk || '' };
+    O.save(); return isNew;
   };
   O.grade = function (id, g, ms, kind) {
     var c = O.ensureCard(id), prev = c; var n = O.srs.review(c, g, Date.now());
     O.state.log.push({ t: Date.now(), id: id, g: g, ms: Math.min(ms || 0, 120000), st: prev.st === 'learn' && prev.lapses > 0 ? 'relearn' : prev.st, ivl: prev.ivl, k: kind || '' });
-    O.state.cards[id] = n; O.state.xp += g === 1 ? 1 : 3; O.save(); return n;
+    if (g >= 2 && n.pri) delete n.pri; O.state.cards[id] = n; O.state.xp += g === 1 ? 1 : 3; O.save(); return n;
   };
   O.todayNew = function () { var d = new Date(); d.setHours(0, 0, 0, 0); var t = d.getTime(), seen = {}; O.state.log.forEach(function (e) { if (e.t >= t && e.st === 'new') seen[e.id] = 1; }); return Object.keys(seen).length; };
 })();
