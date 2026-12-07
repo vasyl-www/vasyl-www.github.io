@@ -8,6 +8,7 @@
     var HOMO = { 'for': 1, bar: 1, bet: 1, lo: 1, rent: 1, vist: 1, lett: 1, kjent: 1, nytt: 1, hang: 1, ledd: 1, fart: 1, bitt: 1, sett: 1, ment: 1, holdt: 0, la: 1, ba: 1, ber: 1, byr: 1, dør: 1, ler: 1, tid: 1, bor: 1, male: 1 };
     (O.verbs || []).forEach(function (v) { var w = idx[v.inf]; if (w) [v.pres, v.past, v.perf].forEach(function (f) { if (!idx[f] && !HOMO[f]) idx[f] = w; }); });
   }
+  O.readerCur = function () { return cur; };
   O.localLookup = function (tok) {
     if (!idx) build(); tok = tok.toLowerCase(); if (idx[tok]) return idx[tok];
     for (var i = 0; i < ENDS.length; i++) if (tok.length > ENDS[i].length + 2 && tok.slice(-ENDS[i].length) === ENDS[i] && idx[tok.slice(0, -ENDS[i].length)]) return idx[tok.slice(0, -ENDS[i].length)];
@@ -43,7 +44,7 @@
   function popup(root, word, anchor) {
     var old = O.$('.popover'); if (old) old.remove();
     S.lk++; var pop = O.el('div', 'popover'), local = O.localLookup(word), tok = word.toLowerCase();
-    if (O.mind) { var nb = [anchor && anchor.previousElementSibling, anchor && anchor.nextElementSibling].map(function (x) { return x ? x.textContent : ''; }); O.mind.ev('lookup', { word: word, ctx: nb }); if (O.rewards) O.rewards.free('lookup'); }
+    if (O.mind) { var nb = [anchor && anchor.previousElementSibling, anchor && anchor.nextElementSibling].map(function (x) { return x ? x.textContent : ''; }); O.mind.ev('lookup', { word: word, ctx: nb, ref: cur && cur.title }); if (O.rewards) O.rewards.free('lookup'); }
     function show(info) {
       var inDeck = info.id && O.card(info.id);
       pop.innerHTML = '<div class="pop-h"><b>' + O.esc((info.art ? info.art + ' ' : '') + (info.lemma || info.no)) + '</b><button class="icon" data-say>🔊</button></div><div class="pop-tr">' + O.esc(info.uk) + '</div>' + (info.ex ? '<div class="no">' + O.esc(info.ex) + '</div><div class="dim">' + O.esc(info.exUk || '') + '</div>' : '') +

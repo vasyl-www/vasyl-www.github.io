@@ -62,13 +62,29 @@
   O.card = function (id) { return O.state.cards[id]; };
   O.ensureCard = function (id) { if (!O.state.cards[id]) O.state.cards[id] = O.srs.newCard(id, Date.now()); return O.state.cards[id]; };
   /* opts.pri: користувач сам натиснув «додати» — картка отримує пріоритет у черзі повторення */
+  /* Журнал походження слів: ключ id:<id> або w:<слово>; kind: card (додано в картки), dict (автословник), seen (слід: клік, переклад, відповідь).
+     Перша подія card/dict — «вхід» слова (e.a), решта лічильники за джерелом. Джерела: tr переклад, rd читалка, tg згенерований текст, ai чат/репетитор,
+     gm ігри й вправи, df щоденник і помилки, fr форум, pm вірші, ph фрази, sy підказка, old до обліку. */
+  var VSRC = { translate: 'tr', read: 'rd', games: 'gm', diary: 'df', errors: 'df', forum: 'fr', poems: 'pm', phrases: 'ph', home: 'sy', tutor: 'ai', chat: 'ai', learn: 'gm', sem: 'sm' };
+  O.provSrc = function (opts) {
+    if (opts && opts.src) return { s: opts.src, r: opts.ref || '' };
+    var v = O.curView;
+    if (v === 'read' && O.readerCur) { var c = O.readerCur(); if (c) return { s: c.tg ? 'tg' : 'rd', r: c.title || '' }; }
+    return { s: VSRC[v] || 'other', r: '' };
+  };
+  O.prov = function (key, kind, src, ref) {
+    if (!key) return; var P = O.state.prov = O.state.prov || {}, t = Date.now(), e = P[key] = P[key] || { c: {}, l: [], t: 0 }, ev = { t: t, k: kind, s: src, r: String(ref || '').slice(0, 70) };
+    e.c[src + ':' + kind] = (e.c[src + ':' + kind] || 0) + 1; e.t = t; e.l.push(ev); if (e.l.length > 8) e.l.shift();
+    if (!e.f) e.f = ev; if (kind !== 'seen' && !e.a) e.a = ev;
+    var ks = Object.keys(P); if (ks.length > 3000) { ks.sort(function (a, b) { return P[a].t - P[b].t; }); ks.slice(0, 300).forEach(function (k) { delete P[k]; }); }
+  };
   O.addWord = function (w, opts) {
     if (!O.wordById[w.id]) { O.state.userWords[w.id] = w; O.registerWords(); }
-    var had = !!O.state.cards[w.id]; O.ensureCard(w.id); if (opts && opts.pri) O.state.cards[w.id].pri = Date.now(); if (!had && O.mind) { O.mind.met(w.id); O.mind.ev('add', { id: w.id }); } O.save(); return !had;
+    var had = !!O.state.cards[w.id]; O.ensureCard(w.id); if (opts && opts.pri) O.state.cards[w.id].pri = Date.now(); if (!(opts && opts.noProv)) { var ps = O.provSrc(opts); O.prov('id:' + w.id, 'card', ps.s, ps.r); } if (!had && O.mind) { O.mind.met(w.id); O.mind.ev('add', { id: w.id }); } O.save(); return !had;
   };
   /* Автословник: слово відоме застосунку (читалка, генератор текстів), але картки не створює */
-  O.dictAdd = function (w) {
-    if (!w || !w.id || !w.no) return false;
+  O.dictAdd = function (w, opts) {
+    if (!w || !w.id || !w.no) return false; var ps = O.provSrc(opts); O.prov('id:' + w.id, 'dict', ps.s, ps.r);
     if (!O.wordById[w.id]) { O.state.userWords[w.id] = w; O.registerWords(); }
     var s = O.state.seenW = O.state.seenW || {}, isNew = !s[w.id] && !O.state.cards[w.id]; if (!s[w.id]) s[w.id] = Date.now();
     var lem = String(w.no).toLowerCase(); if (!/\s/.test(lem) && !O.state.cache[lem]) O.state.cache[lem] = { id: w.id, lemma: w.no, uk: w.uk, art: w.art || '', ex: w.ex || '', exUk: w.exUk || '' };

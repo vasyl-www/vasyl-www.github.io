@@ -61,7 +61,7 @@
   }
   function offerRow(el, ws) {
     if (!ws.length) return; var row = O.el('div', 'row aioffer');
-    ws.forEach(function (w) { var b = O.el('button', 'btn ghost small', '＋ ' + O.esc(w.no)); b.title = w.uk; b.onclick = function () { O.addWord(w); b.disabled = true; b.textContent = '✓ ' + w.no; }; row.appendChild(b); });
+    ws.forEach(function (w) { var b = O.el('button', 'btn ghost small', '＋ ' + O.esc(w.no)); b.title = w.uk; b.onclick = function () { O.addWord(w, { src: 'ai', ref: 'чат з ШІ' }); b.disabled = true; b.textContent = '✓ ' + w.no; }; row.appendChild(b); });
     el.appendChild(row);
   }
   /* ---- Повідомлення як у месенджері: відповідь, поділитися, реакції ---- */
@@ -80,7 +80,7 @@
   function wordsOf(m) { var seen = {}, out = []; tokens(m.text).forEach(function (t) { var w = O.localLookup(t); if (w && !seen[w.id]) { seen[w.id] = 1; out.push(w); } }); return out.slice(0, 6); }
   function reactCore(m, e, el) {
     if (!O.mind) return; var ws = wordsOf(m);
-    if (e === '⭐') { var n = 0; ws.forEach(function (w) { if (!O.card(w.id)) { O.addWord(w); n++; } }); O.toast(n ? 'У словник: ' + n : 'Нових слів немає', 1400); }
+    if (e === '⭐') { var n = 0; ws.forEach(function (w) { if (!O.card(w.id)) { O.addWord(w, { src: 'ai', ref: 'чат з ШІ' }); n++; } }); O.toast(n ? 'У словник: ' + n : 'Нових слів немає', 1400); }
     else if (e === '🤔' || e === '😕') {
       ws.forEach(function (w) { if (O.card(w.id)) O.mind.ev('answer', { id: w.id, ok: false }); else O.mind.ev('lookup', { word: w.no, ctx: [] }); });
       if (m.role === 'bot' && el && !el.querySelector('.simp')) { var b = O.el('button', 'btn ghost small simp', 'Поясни простіше'); b.onclick = function () { b.remove(); setReply(m); ask('Поясни простіше, коротшими реченнями.'); }; el.appendChild(b); }

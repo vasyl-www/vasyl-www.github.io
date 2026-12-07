@@ -10,7 +10,7 @@
       (r.gen ? '<div class="dim small"><span class="gen ' + (r.gen.tier === 'free' ? 'free' : '') + '">✦ ' + O.esc(O.genLabel(r.gen)) + '</span></div>' : '') +
       '<div class="row"><button class="btn ghost" data-s>🔊</button>' + (r.entry && r.entry.lemma ? '<button class="btn ghost" data-a>+ У словник</button>' : '') + '<button class="btn ghost" data-o>Детально</button></div><div class="dim small">📌 Збережено в Піни</div>';
     out.querySelector('[data-s]').onclick = function () { O.speak(noText); };
-    var a = out.querySelector('[data-a]'); if (a) a.onclick = function () { if (O.trAdd(r.entry)) O.toast('Додано: ' + r.entry.lemma); a.remove(); };
+    var a = out.querySelector('[data-a]'); if (a) a.onclick = function () { if (O.trAdd(r.entry, null, { src: 'tr', ref: 'швидкий переклад' })) O.toast('Додано: ' + r.entry.lemma); a.remove(); };
     out.querySelector('[data-o]').onclick = function () { O.pendingTr = q; pop.hidden = true; O.go('translate'); };
   }
   function run(q) {

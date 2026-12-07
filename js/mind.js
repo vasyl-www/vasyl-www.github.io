@@ -60,8 +60,9 @@
   function LK() { return (O.state.mindLk = O.state.mindLk || {}); }
   function keyOf(tok) { var l = String(tok || '').toLowerCase().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''); if (l.length < 2) return null; var w = O.localLookup ? O.localLookup(l) : null; return w ? 'id:' + w.id : 'w:' + l; }
   function prune(obj, max, score) { var ks = Object.keys(obj); if (ks.length <= max) return; ks.sort(function (a, b) { return score(obj[a]) - score(obj[b]); }); ks.slice(0, ks.length - max + 20).forEach(function (k) { delete obj[k]; }); }
-  function trace(tok, src, raw) {
-    var k = raw || keyOf(tok); if (!k) return null; var t = TR(), e = t[k] = t[k] || { n: 0, t: 0, s: {} };
+  var PMAP = { translate: 'tr', lookup: 'rd', text: 'ai', answer: 'gm', game: 'gm' };
+  function trace(tok, src, raw, ref) {
+    var k = raw || keyOf(tok); if (!k) return null; var ps = (src === 'lookup' ? O.provSrc() : { s: PMAP[src] || 'other', r: ref || '' }); O.prov(k, 'seen', ps.s, ref || ps.r); var t = TR(), e = t[k] = t[k] || { n: 0, t: 0, s: {} };
     e.n++; e.t = Date.now(); e.s[src] = (e.s[src] || 0) + 1; prune(t, TRMAX, function (x) { return x.n * 1000 + x.t / 1e9; }); return { key: k, n: e.n };
   }
   function link(keys) {
@@ -78,8 +79,8 @@
   var feed = [], listeners = [];
   function ev(type, info) {
     info = info || {}; var r = null, tr = null;
-    if (type === 'lookup') { var ck = (info.ctx || []).map(keyOf); tr = trace(info.word, 'lookup'); if (tr) link([tr.key].concat(ck)); r = tr && { n: tr.n, key: tr.key }; }
-    else if (type === 'translate' || type === 'text') { var ks = (info.tokens || []).slice(0, 12).map(function (t) { var x = trace(t, type); return x && x.key; }); if (type === 'translate') link(ks); }
+    if (type === 'lookup') { var ck = (info.ctx || []).map(keyOf); tr = trace(info.word, 'lookup', null, info.ref); if (tr) link([tr.key].concat(ck)); r = tr && { n: tr.n, key: tr.key }; }
+    else if (type === 'translate' || type === 'text') { var ks = (info.tokens || []).slice(0, 12).map(function (t) { var x = trace(t, type, null, info.ref); return x && x.key; }); if (type === 'translate') link(ks); }
     else if (type === 'answer' || type === 'game') { if (info.id) { trace(null, type, 'id:' + info.id); if (info.ok === false) Object.keys(LK()).forEach(function (k) { var p = k.split('|'), me = 'id:' + info.id, o = p[0] === me ? p[1] : p[1] === me ? p[0] : null; if (o && o.indexOf('id:') === 0 && O.state.cards[o.slice(3)]) { var e = EV()[o.slice(3)] = EV()[o.slice(3)] || {}; e.boost = Date.now(); } }); } }
     else if (type === 'add') { O.mind.met(info.id); }
     cache = null; var rec = { t: Date.now(), type: type, info: info, r: r }; feed.unshift(rec); if (feed.length > 30) feed.pop();

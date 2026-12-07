@@ -193,7 +193,7 @@ body.shake-on .aifab{display:none!important}
 
 /* граф «звідки слова» */
 .syng svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
-.syng .sn rect{fill:rgba(127,127,127,.12);stroke:currentColor;stroke-opacity:.25;cursor:pointer}.syng .sn text{font-size:11px;fill:currentColor;pointer-events:none}.syng .sn .c{opacity:.65}
+.syng .sn rect{fill:rgba(127,127,127,.12);stroke:currentColor;stroke-opacity:.25;cursor:pointer}.syng .sn text{font-size:11px;fill:currentColor;pointer-events:none}
 .syng .sn.s-tr rect{stroke:var(--accent,#3b82f6);stroke-opacity:.8}.syng .sn.s-rd rect{stroke:var(--accent2,#34d399);stroke-opacity:.8}.syng .sn.s-ai rect{stroke:#b78cf0;stroke-opacity:.8}.syng .sn.s-pr rect{stroke:#f0b24a;stroke-opacity:.8}
 .syng .sn.sel rect{fill:rgba(127,127,127,.28)}
 .syng .se{fill:none;opacity:.55}.syng .se.s-tr{stroke:var(--accent,#3b82f6)}.syng .se.s-rd{stroke:var(--accent2,#34d399)}.syng .se.s-ai{stroke:#b78cf0}.syng .se.s-pr{stroke:#f0b24a}
@@ -201,3 +201,12 @@ body.shake-on .aifab{display:none!important}
 .syng .off{opacity:.12}.syng .se.off,.syng .arc.off{opacity:.07}
 .syng .wd{cursor:pointer}.syng .wd circle{fill:none;stroke:var(--accent,#3b82f6);stroke-width:1.6}.syng .wd.card circle{fill:var(--accent,#3b82f6)}.syng .wd.dict path{fill:var(--accent,#3b82f6)}.syng .wd text{font-size:11px;fill:currentColor}.syng .wd.sel text{font-weight:600}
 .syng .syi{min-height:2.6em;margin-top:6px}.syng .sleg{margin-top:6px}
+
+.syng .sn.s-tg rect{stroke:#e879b9;stroke-opacity:.85}.syng .se.s-tg{stroke:#e879b9}
+.syng .sn.s-gm rect{stroke:#f0b24a;stroke-opacity:.85}.syng .se.s-gm{stroke:#f0b24a}
+.syng .sn.s-df rect{stroke:#60a5fa;stroke-opacity:.85}.syng .se.s-df{stroke:#60a5fa}
+.syng .sn.s-ai rect{stroke:#b78cf0;stroke-opacity:.85}.syng .se.s-ai{stroke:#b78cf0}
+.syng .sn.s-fr rect,.syng .sn.s-pm rect,.syng .sn.s-ph rect,.syng .sn.s-sy rect,.syng .sn.s-sm rect,.syng .sn.s-old rect,.syng .sn.s-other rect{stroke:currentColor;stroke-opacity:.5}
+.syng .se.s-fr,.syng .se.s-pm,.syng .se.s-ph,.syng .se.s-sy,.syng .se.s-sm,.syng .se.s-old,.syng .se.s-other{stroke:currentColor}
+.provt{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}.provt th{font-weight:500;opacity:.65;text-align:right;padding:2px 4px}.provt td{padding:3px 4px;text-align:right}.provt th:first-child,.provt td:first-child{text-align:left}.provt tr+tr td{border-top:1px solid rgba(127,127,127,.18)}
+.syng .arc{stroke-width:1.2}
