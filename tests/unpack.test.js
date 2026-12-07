@@ -13,6 +13,8 @@ const assert = require('assert'), { chromium } = require('playwright'), { create
     res.ok = !!ORD.unpack.clean(mk('stekte laksen', ['kokte laksen', 'skrelte laksen']), cr).steps.length; return res;
   });
   assert.deepStrictEqual(cl, { taboo: 'rejected', few: 'rejected', ok: true }, 'відсів табу, мало дистракторів');
+  const pj = await p.evaluate(() => ['```json\n{"a":["x","y"],"b":1,}\n```', '{"d":["kokte laksen"\n"skrelte laksen"],"n":2}', '{"steps":[{"h":"a","d":["x","y"]},{"h":"b","d":["z"'].map(s => { try { return JSON.stringify(ORD.parseJson(s)); } catch (e) { return 'FAIL'; } }));
+  assert.deepStrictEqual(pj, ['{"a":["x","y"],"b":1}', '{"d":["kokte laksen","skrelte laksen"],"n":2}', '{"steps":[{"h":"a","d":["x","y"]},{"h":"b","d":["z"]}]}'], 'лагодження зламаного JSON від ШІ');
   /* 2. вправа з вбудованим сценарієм */
   await p.evaluate(() => ORD.go('unpack')); await p.waitForSelector('#upb'); await p.click('#upb'); await p.waitForSelector('#upx .panel');
   for (let i = 0; i < 3; i++) {

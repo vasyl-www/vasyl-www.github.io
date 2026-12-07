@@ -57,9 +57,11 @@
     var sys = 'Ти методист норвезької (букмол) для україномовного учня рівня A2→B1. Заміни «ледаче» дієслово ' + cr.inf + ' (' + cr.uk + ') на 3–4 точні дієслова-мікродії у сценарії. ' +
       'Сценарій: ' + (theme || cr.themes) + '. Дії — у минулому часі (preteritum), послідовні й конкретні. Поле phrase — дієслівна фраза БЕЗ підмета (напр. "stekte laksen i ovnen"), у ній має бути форма past цього дієслова. ' +
       'ЖОДНА фраза, підказка чи дистрактор не повинні містити табу-форм: ' + cr.taboo.join(', ') + '. distractors — по 2 правдоподібні, але неправильні за змістом фрази з іншими дієсловами. ingredients — 3–5 іменників/предметів сценарію. ' +
-      'Слова, які учень уже знає, використовуй у фразах де можливо: ' + kn.list.slice(0, 80).join(', ') + '. Лише JSON: {"title":"","boring":"бідне речення з ' + cr.inf + ' у preteritum","ingredients":[{"art":"en/ei/et","no":"","uk":""}],' +
+      'Слова, які учень уже знає, використовуй у фразах де можливо: ' + kn.list.slice(0, 80).join(', ') + '. Лише валідний JSON без пояснень і без подвійних лапок усередині текстових значень. Формат: {"title":"","boring":"бідне речення з ' + cr.inf + ' у preteritum","ingredients":[{"art":"en/ei/et","no":"","uk":""}],' +
       '"steps":[{"hint":"що зробити українською","lex":{"inf":"å ...","uk":"","pres":"","past":"","perf":"har ..."},"phrase":"","distractors":["",""]}],"upgraded":"одне детальне речення з усіма діями","upgradedUk":""}';
-    return O.aiJson(sys, [{ role: 'user', content: 'Згенеруй сценарій.' }], 1800).then(function (j) { return cleanScen(j, cr); });
+    function once() { return O.aiJson(sys, [{ role: 'user', content: 'Згенеруй сценарій.' }], 2200).then(function (j) { return cleanScen(j, cr); }); }
+    /* ШІ іноді повертає зламаний JSON або сценарій з табу: одна повторна спроба */
+    return once().catch(function (e) { if (/ключ|key|мереж|network|429|quota|ліміт/i.test(String(e && e.message))) throw e; return once(); });
   }
 
   /* ---- Інтерфейс ---- */

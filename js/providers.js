@@ -218,10 +218,22 @@
     return next();
   };
   O.ai = function (s, m, x) { return O.aiG(s, m, x).then(function (r) { return r.text; }); };
-  function parseJson(t) {
-    var a = t.indexOf('{'), b = t.lastIndexOf('}'), a2 = t.indexOf('['), b2 = t.lastIndexOf(']');
-    if (a2 >= 0 && (a < 0 || a2 < a)) { a = a2; b = b2; } if (a < 0 || b <= a) throw fail('empty'); return JSON.parse(t.slice(a, b + 1));
+  /* ШІ часто віддає «майже JSON»: кодові огорожі, кінцеві коми, пропущені коми між елементами, розумні лапки, обрізаний хвіст.
+     Спочатку чистий розбір; лише якщо він не вдався — обережне лагодження. */
+  function repairJson(x) {
+    x = x.replace(/[\u201C\u201D]/g, '"').replace(/,\s*([}\]])/g, '$1').replace(/("|\d|true|false|null|\]|\})(\s*\n\s*)(?=["{\[])/g, '$1,$2').replace(/\}\s*\{/g, '},{').replace(/\]\s*\[/g, '],[').replace(/"\s+"(?=[^:,\]}]*[,\]}])/g, '","');
+    var st = [], inS = false, esc = false, i, c, out = '';
+    for (i = 0; i < x.length; i++) { c = x[i]; if (inS) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inS = false; continue; } if (c === '"') inS = true; else if (c === '{' || c === '[') st.push(c === '{' ? '}' : ']'); else if (c === '}' || c === ']') st.pop(); }
+    if (inS) x += '"'; x = x.replace(/,\s*$/, ''); while (st.length) x += st.pop(); return x.replace(/,\s*([}\]])/g, '$1');
   }
+  function parseJson(t) {
+    t = String(t).replace(/```(?:json)?/gi, '');
+    var a = t.indexOf('{'), b = t.lastIndexOf('}'), a2 = t.indexOf('['), b2 = t.lastIndexOf(']');
+    if (a2 >= 0 && (a < 0 || a2 < a)) { a = a2; b = b2; } if (a < 0) throw fail('empty');
+    var raw = t.slice(a, b > a ? b + 1 : t.length);
+    try { return JSON.parse(raw); } catch (e1) { try { return JSON.parse(repairJson(t.slice(a))); } catch (e2) { throw e1; } }
+  }
+  O.parseJson = parseJson;
   O.aiJsonG = function (s, m, x) { return O.aiG(s, m, x).then(function (r) { return { json: parseJson(r.text), gen: r.gen }; }); };
   O.aiJson = function (s, m, x) { return O.aiJsonG(s, m, x).then(function (r) { return r.json; }); };
   /* Прямий доступ до Gemini для не-текстових задач (озвучення): той самий ключ, ті самі помилки */
