@@ -210,3 +210,5 @@ body.shake-on .aifab{display:none!important}
 .syng .se.s-fr,.syng .se.s-pm,.syng .se.s-ph,.syng .se.s-sy,.syng .se.s-sm,.syng .se.s-old,.syng .se.s-other{stroke:currentColor}
 .provt{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}.provt th{font-weight:500;opacity:.65;text-align:right;padding:2px 4px}.provt td{padding:3px 4px;text-align:right}.provt th:first-child,.provt td:first-child{text-align:left}.provt tr+tr td{border-top:1px solid rgba(127,127,127,.18)}
 .syng .arc{stroke-width:1.2}
+.syng .sn.s-dc rect{stroke:#2dd4bf;stroke-opacity:.85}.syng .se.s-dc{stroke:#2dd4bf}
+.syng .sn.s-dc rect{stroke:#2dd4bf;stroke-opacity:.85}.syng .se.s-dc{stroke:#2dd4bf}

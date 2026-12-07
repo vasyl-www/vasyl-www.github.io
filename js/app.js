@@ -3,7 +3,7 @@
   var O = window.ORD, view = 'home', main;
   var TABS = [['translate', '🌐', 'Переклад'], ['home', '🏠', 'Сьогодні'], ['read', '📖', 'Читати'], ['learn', '🧠', 'Вчити'], ['practice', '🎧', 'Практика'], ['profile', '👤', 'Я']],
     LEGACY = [['forum', '💬', 'Форум'], ['community', '🌍', 'Спільнота'], ['pins', '📌', 'Піни']],
-    PARENT = { diary: 'learn', vsrs: 'learn', tutor: 'practice', err: 'practice', games: 'practice', poems: 'read', sem: 'learn', activate: 'learn', words: 'profile', stats: 'profile', settings: 'profile' };
+    PARENT = { diary: 'learn', vsrs: 'learn', tutor: 'practice', err: 'practice', games: 'practice', unpack: 'practice', poems: 'read', sem: 'learn', activate: 'learn', words: 'profile', stats: 'profile', settings: 'profile' };
   /* Хаб: кілька модулів під одним табом, перемикання чіпами */
   function hub(m, group, items, cur) {
     m.innerHTML = '<div class="chips hubbar">' + items.map(function (x) { return '<button class="chip" data-hb="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="hubbody"></div>';
@@ -13,13 +13,13 @@
   }
   var HUBS = {
     read: function (m, cur) { hub(m, 'read', [['st', '📖 Історії', function (b) { O.renderReader(b); }], ['po', '📜 Вірші та вирази', function (b) { O.renderPoems(b); }]], cur || 'st'); },
-    practice: function (m, cur) { hub(m, 'practice', [['ex', '🎧 Вправи', function (b) { O.renderPractice(b); }], ['err', '🪞 Помилки', function (b) { O.renderErrors(b); }], ['vb', '🔁 Дієслова', function (b) { O.renderVerbs(b); }], ['sn', '🔤 Звуки', function (b) { O.renderSounds(b); }], ['gm', '🎮 Ігри', function (b) { O.renderGames(b); }]], cur || 'ex'); }
+    practice: function (m, cur) { hub(m, 'practice', [['ex', '🎧 Вправи', function (b) { O.renderPractice(b); }], ['err', '🪞 Помилки', function (b) { O.renderErrors(b); }], ['vb', '🔁 Дієслова', function (b) { O.renderVerbs(b); }], ['sn', '🔤 Звуки', function (b) { O.renderSounds(b); }], ['gm', '🎮 Ігри', function (b) { O.renderGames(b); }], ['up', '🧱 Розпакуй', function (b) { O.renderUnpack(b); }]], cur || 'ex'); }
   };
   O.go = function (v) {
     if (v === 'learn' && O.sessionActive && O.sessionActive() && view === 'learn') { return; }
     var prevV = view; view = v; O.curView = v; O.stopSpeak(); document.querySelectorAll('.popover').forEach(function (p) { p.remove(); });
     O.$$('#nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === (PARENT[v] || v)); }); main.scrollTop = 0; main.classList.remove('entering'); main.innerHTML = '';
-    var r = { home: home, learn: function (m) { learn(m); }, sem: O.renderSemantic, read: function (m) { HUBS.read(m, 'st'); }, poems: function (m) { HUBS.read(m, 'po'); }, practice: function (m) { HUBS.practice(m, 'ex'); }, err: function (m) { HUBS.practice(m, 'err'); }, games: function (m) { HUBS.practice(m, 'gm'); }, diary: function (m) { O.renderDiary(m); }, vsrs: function (m) { m.innerHTML = '<h2>Дієслова</h2><div id="vsp"></div>'; O.vsrs.panel(m.querySelector('#vsp')); }, activate: function (m) { m.innerHTML = '<h2>Активація</h2><div id="sess"></div>'; O.mind.startActivation(m.querySelector('#sess')); }, pins: O.renderPins, translate: O.renderTranslator, forum: O.renderForum, community: O.renderCommunity, profile: O.renderProfile, tutor: O.renderTutor, words: O.renderWords, stats: O.renderStats, settings: O.renderSettings }[v]; r(main); O.transit && O.transit(prevV, v, function (x) { return PARENT[x] || x; });
+    var r = { home: home, learn: function (m) { learn(m); }, sem: O.renderSemantic, read: function (m) { HUBS.read(m, 'st'); }, poems: function (m) { HUBS.read(m, 'po'); }, practice: function (m) { HUBS.practice(m, 'ex'); }, err: function (m) { HUBS.practice(m, 'err'); }, games: function (m) { HUBS.practice(m, 'gm'); }, unpack: function (m) { HUBS.practice(m, 'up'); }, diary: function (m) { O.renderDiary(m); }, vsrs: function (m) { m.innerHTML = '<h2>Дієслова</h2><div id="vsp"></div>'; O.vsrs.panel(m.querySelector('#vsp')); }, activate: function (m) { m.innerHTML = '<h2>Активація</h2><div id="sess"></div>'; O.mind.startActivation(m.querySelector('#sess')); }, pins: O.renderPins, translate: O.renderTranslator, forum: O.renderForum, community: O.renderCommunity, profile: O.renderProfile, tutor: O.renderTutor, words: O.renderWords, stats: O.renderStats, settings: O.renderSettings }[v]; r(main); O.transit && O.transit(prevV, v, function (x) { return PARENT[x] || x; });
   };
   function nav() { var n = O.$('#nav'); n.innerHTML = ''; TABS.concat(O.state.settings.legacyTabs ? LEGACY : []).forEach(function (t) { var b = O.el('button', '', '<span>' + t[1] + '</span><small>' + t[2] + '</small>'); b.setAttribute('data-v', t[0]); b.onclick = function () { O.go(t[0]); }; n.appendChild(b); }); O.navExtras && O.navExtras(n); }
   O.rebuildNav = function () { nav(); };
