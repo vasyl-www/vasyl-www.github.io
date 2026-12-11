@@ -87,10 +87,10 @@
     }
     return attempt(null).then(function (r) { if (r.cv.unknownShare > 0.03) return attempt(r.cv.unknown.slice(0, 12)).catch(function () { return r; }); return r; }).then(function (r) {
       r = best || r; var added = [], p = r.p;
-      targets.forEach(function (w) { if (O.addWord(w, { src: 'tg', ref: p.title })) added.push(w.no); (O.state.seenW = O.state.seenW || {})[w.id] = Date.now(); });
+      targets.forEach(function (w) { if (O.addWord(w, { src: 'tg', ref: p.title, auto: true })) added.push(w.no); (O.state.seenW = O.state.seenW || {})[w.id] = Date.now(); });
       var extraIds = p.extra.map(function (e) {
         var m = /^(en|ei|et) (.+)$/.exec(e.no), lem = m ? m[2] : e.no, loc = O.localLookup(lem), w = loc || { id: 'tg_' + hash(e.no), deck: 'mine', cat: 'Mine', art: m ? m[1] : '', no: lem, uk: e.uk, ex: '', exUk: '' };
-        if (O.addWord(w, { src: 'tg', ref: p.title })) added.push(w.no); (O.state.seenW = O.state.seenW || {})[w.id] = Date.now(); return w.id;
+        if (O.addWord(w, { src: 'tg', ref: p.title, auto: true })) added.push(w.no); (O.state.seenW = O.state.seenW || {})[w.id] = Date.now(); return w.id;
       });
       var st = { id: 'g' + Date.now().toString(36), title: p.title, lvl: lvl, theme: TOPICS[topic][1], s: p.pairs, no: p.pairs.map(function (x) { return x[0]; }).join(' '), uk: p.pairs.map(function (x) { return x[1]; }).join(' '), gen: O.cleanGen ? O.cleanGen(r.g.gen) : null, mine: true,
         tg: { topic: topic, ids: tids.concat(extraIds), cov: { n: r.cv.n, target: +r.cv.targetShare.toFixed(3), unknown: +r.cv.unknownShare.toFixed(3) } } };

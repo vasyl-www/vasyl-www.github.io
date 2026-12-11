@@ -47,5 +47,5 @@
     m.querySelector('#hgo').onclick = function () { O.go(top.go); }; O.$$('[data-g]', m).forEach(function (b) { b.onclick = function () { O.go(b.getAttribute('data-g')); }; });
     if (!O.serverOk) { var bn = m.querySelector('#banner'); bn.hidden = false; bn.textContent = 'Сервер збереження недоступний: дані лишаються лише в цьому браузері. Запусти node server.js.'; }
   }
-  O.load().then(function () { main = O.$('#main'); nav(); O.go(({ '#home': 'home', '#activate': 'activate', '#read': 'read', '#pins': 'pins', '#games': 'games', '#sem': 'sem', '#poems': 'poems', '#err': 'err', '#forum': 'forum', '#community': 'community', '#learn': 'learn', '#practice': 'practice', '#profile': 'profile' })[location.hash] || 'translate'); O.mountLockBar && O.mountLockBar(); O.applyTheme && O.applyTheme(); O.applyLang && O.applyLang(); });
+  O.load().then(function () { O.runReady && O.runReady(); main = O.$('#main'); nav(); O.go(({ '#home': 'home', '#activate': 'activate', '#read': 'read', '#pins': 'pins', '#games': 'games', '#sem': 'sem', '#poems': 'poems', '#err': 'err', '#forum': 'forum', '#community': 'community', '#learn': 'learn', '#practice': 'practice', '#profile': 'profile' })[location.hash] || 'translate'); O.mountLockBar && O.mountLockBar(); O.applyTheme && O.applyTheme(); O.applyLang && O.applyLang(); });
 })();

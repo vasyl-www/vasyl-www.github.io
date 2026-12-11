@@ -45,6 +45,20 @@
   function mergeProg(a, b) { var o = Object.assign({}, a || {}); Object.keys(b || {}).forEach(function (k) { if (!o[k] || (b[k].last || 0) > (o[k].last || 0)) o[k] = b[k]; }); return o; }
   function mergePoems(a, b) { a = a || {}; b = b || {}; return { texts: Object.assign({}, a.texts || {}, b.texts || {}), read: mergeRead(a.read, b.read), mine: mergeMine(a.mine, b.mine), prog: mergeProg(a.prog, b.prog) }; }
   function mergeExprs(a, b) { a = a || {}; b = b || {}; return { read: mergeRead(a.read, b.read), mine: mergeMine(a.mine, b.mine) }; }
+  /* Журнал походження: лічильники — максимум, вхід — найраніший, останні події — злиття за часом */
+  function mergeProv(a, b) {
+    var o = {}; Object.keys(Object.assign({}, a || {}, b || {})).forEach(function (k) {
+      var x = (a || {})[k], y = (b || {})[k]; if (!x || !y) { o[k] = x || y; return; }
+      var c = Object.assign({}, x.c || {}); Object.keys(y.c || {}).forEach(function (q) { c[q] = Math.max(c[q] || 0, y.c[q]); });
+      var pick = function (p, q) { return !p ? q : !q ? p : (p.t <= q.t ? p : q); };
+      o[k] = { c: c, t: Math.max(x.t || 0, y.t || 0), f: pick(x.f, y.f), a: pick(x.a, y.a), l: byKey((x.l || []).concat(y.l || []), function (e) { return e.t + e.s + e.k; }, function (p) { return p; }).sort(function (p, q) { return p.t - q.t; }).slice(-8) };
+    }); return o;
+  }
+  function mergeUnpack(a, b) {
+    a = a || {}; b = b || {}; var done = Object.assign({}, a.done || {}); Object.keys(b.done || {}).forEach(function (k) { if (!done[k] || b.done[k].t > done[k].t) done[k] = b.done[k]; });
+    var tab = Object.assign({}, a.tab || {}); Object.keys(b.tab || {}).forEach(function (k) { tab[k] = Math.max(tab[k] || 0, b.tab[k]); });
+    return { sc: byKey((a.sc || []).concat(b.sc || []), function (x) { return x.id; }, function (p) { return p; }).sort(function (x, y) { return (y.t || 0) - (x.t || 0); }).slice(0, 30), done: done, tab: tab, n: Math.max(a.n || 0, b.n || 0) };
+  }
   function mergeStates(a, b) {
     a = a || {}; b = b || {}; var o = {};
     o.cards = {}; var ids = Object.keys(Object.assign({}, a.cards, b.cards));
@@ -64,6 +78,9 @@
     var pa = a.pinsAi || {}, pb = b.pinsAi || {}; o.pinsAi = pa.day === pb.day ? Object.assign({}, pa, { n: Math.max(pa.n || 0, pb.n || 0) }) : ((pb.day || '') > (pa.day || '') ? Object.assign({}, pb, { per: pa.per || pb.per }) : pa);
     var fa = (a.forum && a.forum.threads) || [], fb = (b.forum && b.forum.threads) || [], th = {};
     fa.concat(fb).forEach(function (t) { var e = th[t.id]; if (!e) th[t.id] = JSON.parse(JSON.stringify(t)); else { e.posts = byKey((e.posts || []).concat(t.posts || []), function (x) { return x.id; }, function (p) { return p; }).sort(function (x, y) { return x.t - y.t; }); } });
+    o.del = {}; [a.del, b.del].forEach(function (d) { Object.keys(d || {}).forEach(function (id) { o.del[id] = Math.max(o.del[id] || 0, d[id]); }); });
+    Object.keys(o.del).forEach(function (id) { var c = o.cards[id]; if (c && (c.added || 0) > o.del[id]) return; delete o.cards[id]; delete o.seenW[id]; delete o.userWords[id]; Object.keys(o.cache || {}).forEach(function (k) { if (o.cache[k] && o.cache[k].id === id) delete o.cache[k]; }); });
+    o.prov = mergeProv(a.prov, b.prov); o.provBf = a.provBf || b.provBf || 0; o.unpack = mergeUnpack(a.unpack, b.unpack);
     o.forum = { threads: Object.keys(th).map(function (k) { return th[k]; }).sort(function (x, y) { return (y.created || 0) - (x.created || 0); }).slice(0, 200) };
     return o;
   }

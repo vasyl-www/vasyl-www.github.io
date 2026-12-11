@@ -57,6 +57,15 @@
     var h = '<table class="provt"><tr><th>Звідки</th><th>слів</th><th>картки</th><th>словник</th><th>7 дн</th><th>слідів</th></tr>' + ks.map(function (s) { var r = R[s]; return '<tr><td>' + lab(s)[0] + ' ' + lab(s)[1] + '</td><td><b>' + r.w + '</b></td><td>' + r.card + '</td><td>' + r.dict + '</td><td>' + r.d7 + '</td><td>' + r.seen + '</td></tr>'; }).join('') + '</table>';
     return '<div class="dim small">«Слів» — скільки слів уперше потрапили у словник саме звідти. Картки / словник — де вони тепер. «Слідів» — кліки, переклади, відповіді без додавання. Ті, що були до обліку, зведені в «До обліку»: їхнє справжнє джерело невідоме.</div>' + (ks.length ? h : '<div class="dim small">Облік почнеться з наступних додавань.</div>') + '<div class="dim small">Усього слів із записаним входом: ' + tot + '.</div>';
   }
+  /* Чи закріплюються слова залежно від джерела входу: частка правильних повторень (оцінка 3–4) і зрілих карток */
+  function retention() {
+    var P = O.state.prov || {}, R = {}; function row(s) { return R[s] = R[s] || { cards: 0, mature: 0, n: 0, ok: 0 }; }
+    Object.keys(O.state.cards || {}).forEach(function (id) { var e = P['id:' + id]; if (!e || !e.a || e.a.s === 'old') return; var r = row(e.a.s); r.cards++; if (O.srs.maturity(O.state.cards[id]) === 'mature') r.mature++; });
+    (O.state.log || []).forEach(function (l) { var e = P['id:' + l.id]; if (!e || !e.a || e.a.s === 'old') return; var r = row(e.a.s); r.n++; if (l.g >= 3) r.ok++; });
+    var ks = Object.keys(R).filter(function (s) { return R[s].cards; }).sort(function (a, b) { return R[b].n - R[a].n; });
+    if (!ks.length) return '';
+    return '<div class="dim small" style="margin-top:10px">Чи закріплюються слова залежно від джерела (лише слова з відомим входом, без «До обліку»):</div><table class="provt"><tr><th>Звідки</th><th>карток</th><th>повторень</th><th>правильно</th><th>зрілі</th></tr>' + ks.map(function (s) { var r = R[s], few = r.n < 20; return '<tr><td>' + lab(s)[0] + ' ' + lab(s)[1] + '</td><td>' + r.cards + '</td><td>' + r.n + '</td><td>' + (r.n ? Math.round(100 * r.ok / r.n) + '%' : '–') + (few && r.n ? '*' : '') + '</td><td>' + Math.round(100 * r.mature / r.cards) + '%</td></tr>'; }).join('') + '</table><div class="dim small">* менше 20 повторень: висновків робити рано. «Правильно» — оцінки «добре» та «легко». Різниця між джерелами може йти від різної складності слів, а не від самого джерела.</div>';
+  }
   function graph(host) {
     backfill(); var P = O.state.prov || {}, now = Date.now(), sel = null;
     var keys = Object.keys(P).filter(function (k) { return P[k].f && P[k].f.s !== 'old' || (P[k].l && P[k].l.length); }).sort(function (a, b) { return P[b].t - P[a].t; }).slice(0, 12);
@@ -93,9 +102,9 @@
   function panel(el) {
     var h = O.el('div'); el.appendChild(h);
     h.innerHTML = '<div class="panel"><b>🕸 Звідки слова</b><div class="syst"></div><div class="syng"></div><div class="synf"></div></div>';
-    backfill(); h.querySelector('.syst').innerHTML = stats(); graph(h.querySelector('.syng'));
+    backfill(); h.querySelector('.syst').innerHTML = stats() + retention(); graph(h.querySelector('.syng'));
     var f = O.mind.feed.slice(0, 5); h.querySelector('.synf').innerHTML = f.length ? '<div class="dim small">Останні реакції:</div>' + f.map(function (r) { return '<div class="small">' + ({ lookup: '👁', translate: '🌐', add: '✨', answer: '🎯', game: '🎮' }[r.type] || '•') + ' ' + O.esc(String((r.info && (r.info.word || (O.wordById[r.info.id] || {}).no)) || r.type)) + '</div>'; }).join('') : '';
     if (O.rewards) { var rb = O.el('div'); el.insertBefore(rb, h); O.rewards.panel(rb); }
   }
-  O.synapse = { chip: chip, graph: graph, panel: panel };
+  O.synapse = { chip: chip, graph: graph, panel: panel, retention: retention };
 })();

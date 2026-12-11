@@ -93,7 +93,7 @@
   function step(box) {
     var x = box.querySelector('#upx'), sc = R.sc;
     if (R.i >= R.n) return final(box, x);
-    var st = sc.steps[R.i], w = lexWord(st.lex, st); if (!O.card(w.id)) { O.addWord(w, { src: 'dc', ref: sc.title }); R.newV++; } var sg = stage(w.id), t0 = Date.now(), tries = 0;
+    var st = sc.steps[R.i], w = lexWord(st.lex, st); if (!O.card(w.id)) { O.addWord(w, { src: 'dc', ref: sc.title, auto: true }); R.newV++; } var sg = stage(w.id), t0 = Date.now(), tries = 0;
     var head = '<div class="dim small">Крок ' + (R.i + 1) + ' з ' + R.n + ' · стадія ' + sg + '</div><div class="panel"><div class="big">' + O.esc(st.hint) + '</div><div class="dim small">Дієслово: <b class="no">' + O.esc(st.lex.inf) + '</b> — ' + O.esc(st.lex.uk) + (sg <= 1 ? ' (' + O.esc(st.lex.past) + ')' : '') + '</div><div id="upa"></div><div id="upm" class="dim small"></div></div>';
     x.innerHTML = head; var a = x.querySelector('#upa'), m = x.querySelector('#upm');
     function done(ok, usedHint) {
@@ -121,8 +121,8 @@
   function final(box, x) {
     var sc = R.sc, cr = R.cr, u = U(), added = 0, phraseN = 0;
     /* нові слова в картки: інгредієнти й короткі фрази (довгий текст у картки не йде) */
-    sc.ingredients.forEach(function (g) { if (O.addWord(ingWord(g), { src: 'dc', ref: sc.title })) added++; });
-    sc.steps.forEach(function (s) { var ph = 'Jeg ' + s.phrase; if (ph.length <= 44 && O.addWord({ id: 'dc:p:' + hash(ph.toLowerCase()), deck: 'mine', cat: 'Mine', art: '', no: ph, uk: s.hint, ex: '', exUk: '', fact: 'Фраза зі сценарію «' + sc.title + '»', multi: true }, { src: 'dc', ref: sc.title })) { phraseN++; } });
+    sc.ingredients.forEach(function (g) { if (O.addWord(ingWord(g), { src: 'dc', ref: sc.title, auto: true })) added++; });
+    sc.steps.forEach(function (s) { var ph = 'Jeg ' + s.phrase; if (ph.length <= 44 && O.addWord({ id: 'dc:p:' + hash(ph.toLowerCase()), deck: 'mine', cat: 'Mine', art: '', no: ph, uk: s.hint, ex: '', exUk: '', fact: 'Фраза зі сценарію «' + sc.title + '»', multi: true }, { src: 'dc', ref: sc.title, auto: true })) { phraseN++; } });
     u.done[sc.id] = { t: Date.now(), ok: R.ok, n: R.n }; u.n++; O.state.xp += 10 + R.ok * 3; O.save();
     x.innerHTML = '<div class="panel"><h4>Апгрейд: перепиши бідне речення</h4><div class="big no">' + O.esc(sc.boring) + '</div><div class="dim small">Напиши одне детальне речення (preteritum) з 2+ дієсловами зі сценарію. Табу: <b>' + O.esc(cr.taboo.join(', ')) + '</b></div>' +
       '<textarea id="upw" rows="3" class="inp" placeholder="I går …"></textarea><div class="row"><button class="btn" id="upk">Перевірити</button><button class="btn ghost" id="ups">Показати зразок</button></div><div id="upm" class="small"></div></div>' +

@@ -65,6 +65,6 @@
 
   var on = false; function listen() { if (on) return; on = true; window.addEventListener('devicemotion', onMotion); }
   function init() { wrapSettings(); apply(); if (FIRST) listen(); /* iOS без дозволу подій просто не шле; Android шле одразу */ }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  O.onReady(init);
   O.shake = { drop: drop, clear: clear, listen: listen, onMotion: onMotion, state: S, apply: apply };
 })();

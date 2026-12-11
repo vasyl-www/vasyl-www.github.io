@@ -4,7 +4,15 @@
   var STATE_UK = { new: 'нове', learn: 'навчання', young: 'молоде', mature: 'зріле' };
   O.renderWords = function (root) {
     var f = { q: '', deck: 'all', st: 'all' };
-    root.innerHTML = '<h2>Слова</h2><div class="row"><input id="wq" placeholder="Пошук (норвезькою чи українською)"><select id="wd"><option value="all">Усі колоди</option><option value="core">Основа (142)</option><option value="life">Життя</option><option value="work">Робота й побут</option><option value="mine">Мої</option></select><select id="ws"><option value="all">Усі стани</option><option value="none">Не в картках</option><option value="new">Нові</option><option value="learn">Навчання</option><option value="young">Молоді</option><option value="mature">Зрілі</option></select></div><div class="dim small" id="wc"></div><div id="wl"></div>';
+    root.innerHTML = '<h2>Слова</h2><div id="winbox"></div><div class="row"><input id="wq" placeholder="Пошук (норвезькою чи українською)"><select id="wd"><option value="all">Усі колоди</option><option value="core">Основа (142)</option><option value="life">Життя</option><option value="work">Робота й побут</option><option value="mine">Мої</option></select><select id="ws"><option value="all">Усі стани</option><option value="none">Не в картках</option><option value="new">Нові</option><option value="learn">Навчання</option><option value="young">Молоді</option><option value="mature">Зрілі</option></select></div><div class="dim small" id="wc"></div><div id="wl"></div>';
+    /* Вхідні: картки, які додалися самі (генерація текстів, «Розпакуй»). Залишити або прибрати. */
+    function inbox() {
+      var box = root.querySelector('#winbox'), ids = Object.keys(O.state.cards).filter(function (id) { return O.state.cards[id].auto && O.wordById[id]; }).sort(function (a, b) { return O.state.cards[b].auto - O.state.cards[a].auto; });
+      if (!ids.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="panel"><b>📥 Вхідні: ' + ids.length + '</b> <span class="dim small">слова, що додались самі. ✓ залишити, ✕ прибрати.</span><div id="wib">' + ids.slice(0, 15).map(function (id) { var w = O.wordById[id], p = (O.state.prov || {})['id:' + id], a = p && p.a; return '<div class="mrow" data-id="' + O.esc(id) + '"><span><b>' + O.esc(O.label(w)) + '</b> — ' + O.esc(w.uk) + (a && a.r ? ' <small class="dim">«' + O.esc(a.r) + '»</small>' : '') + '</span><span><button class="btn ghost" data-keep>✓</button> <button class="btn ghost" data-drop>✕</button></span></div>'; }).join('') + '</div><div class="row"><button class="btn ghost" id="wik">✓ Залишити всі</button></div></div>';
+      box.querySelector('#wib').onclick = function (e) { var row = e.target.closest('.mrow'); if (!row) return; var id = row.getAttribute('data-id'); if (e.target.hasAttribute('data-keep')) { delete O.state.cards[id].auto; O.save(); } else if (e.target.hasAttribute('data-drop')) O.delWord(id); else return; inbox(); draw(); };
+      box.querySelector('#wik').onclick = function () { ids.forEach(function (id) { delete O.state.cards[id].auto; }); O.save(); inbox(); };
+    }
     function draw() {
       var q = f.q.toLowerCase(), now = Date.now(), list = O.words.filter(function (w) {
         if (f.deck !== 'all' && w.deck !== f.deck) return false;
@@ -14,15 +22,15 @@
       root.querySelector('#wc').textContent = 'Показано ' + Math.min(list.length, 150) + ' із ' + list.length;
       root.querySelector('#wl').innerHTML = list.slice(0, 150).map(function (w) {
         var c = O.card(w.id), st = c ? O.srs.maturity(c) : 'none', due = c && O.srs.isDue(c, now);
-        return '<div class="mrow" data-id="' + O.esc(w.id) + '"><span><b>' + O.esc(O.label(w)) + '</b> — ' + O.esc(w.uk) + ' <small class="dim">' + O.esc(O.catName(w.cat)) + '</small></span><span class="tag ' + (due ? 'warn' : '') + '">' + (st === 'none' ? '—' : STATE_UK[st] + (c.susp ? ', відкладено' : '') + (due ? ', до повтор.' : '')) + '</span><button class="icon" data-say>🔊</button>' + (c ? '<button class="btn ghost" data-susp>' + (c.susp ? 'Повернути' : 'Відкласти') + '</button>' : '<button class="btn ghost" data-add>+ вчити</button>') + '</div>';
+        return '<div class="mrow" data-id="' + O.esc(w.id) + '"><span><b>' + O.esc(O.label(w)) + '</b> — ' + O.esc(w.uk) + ' <small class="dim">' + O.esc(O.catName(w.cat)) + '</small></span><span class="tag ' + (due ? 'warn' : '') + '">' + (st === 'none' ? '—' : STATE_UK[st] + (c.susp ? ', відкладено' : '') + (due ? ', до повтор.' : '')) + '</span><button class="icon" data-say>🔊</button>' + (c ? '<button class="btn ghost" data-susp>' + (c.susp ? 'Повернути' : 'Відкласти') + '</button> <button class="btn ghost" data-del title="Видалити картку">✕</button>' : '<button class="btn ghost" data-add>+ вчити</button>') + '</div>';
       }).join('');
     }
     root.querySelector('#wq').oninput = function (e) { f.q = e.target.value; draw(); }; root.querySelector('#wd').onchange = function (e) { f.deck = e.target.value; draw(); }; root.querySelector('#ws').onchange = function (e) { f.st = e.target.value; draw(); };
     root.querySelector('#wl').onclick = function (e) {
       var row = e.target.closest('.mrow'); if (!row) return; var w = O.wordById[row.getAttribute('data-id')];
-      if (e.target.hasAttribute('data-say')) O.speak(w.no); else if (e.target.hasAttribute('data-add')) { O.addWord(w, { pri: true }); draw(); } else if (e.target.hasAttribute('data-susp')) { var c = O.card(w.id); c.susp = !c.susp; O.save(); draw(); }
+      if (e.target.hasAttribute('data-say')) O.speak(w.no); else if (e.target.hasAttribute('data-add')) { O.addWord(w, { pri: true }); draw(); } else if (e.target.hasAttribute('data-susp')) { var c = O.card(w.id); c.susp = !c.susp; O.save(); draw(); } else if (e.target.hasAttribute('data-del')) { if (e.target.getAttribute('data-sure')) { O.delWord(w.id); inbox(); draw(); } else { e.target.setAttribute('data-sure', '1'); e.target.textContent = 'Точно?'; } }
     };
-    draw();
+    inbox(); draw();
   };
   O.renderSettings = function (root) {
     var s = O.state.settings, vs = O.norwegianVoices();

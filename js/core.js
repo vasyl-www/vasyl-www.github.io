@@ -80,8 +80,20 @@
   };
   O.addWord = function (w, opts) {
     if (!O.wordById[w.id]) { O.state.userWords[w.id] = w; O.registerWords(); }
-    var had = !!O.state.cards[w.id]; O.ensureCard(w.id); if (opts && opts.pri) O.state.cards[w.id].pri = Date.now(); if (!(opts && opts.noProv)) { var ps = O.provSrc(opts); O.prov('id:' + w.id, 'card', ps.s, ps.r); } if (!had && O.mind) { O.mind.met(w.id); O.mind.ev('add', { id: w.id }); } O.save(); return !had;
+    var had = !!O.state.cards[w.id]; O.ensureCard(w.id); if (opts && opts.pri) O.state.cards[w.id].pri = Date.now(); if (!had && opts && opts.auto) O.state.cards[w.id].auto = Date.now(); if (O.state.del) delete O.state.del[w.id]; if (!(opts && opts.noProv)) { var ps = O.provSrc(opts); O.prov('id:' + w.id, 'card', ps.s, ps.r); } if (!had && O.mind) { O.mind.met(w.id); O.mind.ev('add', { id: w.id }); } O.save(); return !had;
   };
+  /* Видалення картки: з «надгробком» state.del[id], щоб синхронізація не воскресила її з іншого пристрою.
+     Слова з бази лишаються у списку (без картки), власні слова прибираються повністю. */
+  O.delWord = function (id) {
+    var s = O.state; delete s.cards[id]; if (s.seenW) delete s.seenW[id];
+    Object.keys(s.cache || {}).forEach(function (k) { if (s.cache[k] && s.cache[k].id === id) delete s.cache[k]; });
+    if (s.userWords && s.userWords[id]) { delete s.userWords[id]; O.registerWords(); }
+    (s.del = s.del || {})[id] = Date.now(); O.save();
+  };
+  /* Модульність без жорсткого порядку скриптів: те, що обгортає чужі функції, робиться тут, коли всі скрипти вже завантажені */
+  var readyQ = [], isReady = false;
+  O.onReady = function (fn) { if (isReady) fn(); else readyQ.push(fn); };
+  O.runReady = function () { isReady = true; readyQ.splice(0).forEach(function (f) { try { f(); } catch (e) { if (window.console) console.error('onReady', e); } }); };
   /* Автословник: слово відоме застосунку (читалка, генератор текстів), але картки не створює */
   O.dictAdd = function (w, opts) {
     if (!w || !w.id || !w.no) return false; var ps = O.provSrc(opts); O.prov('id:' + w.id, 'dict', ps.s, ps.r);
