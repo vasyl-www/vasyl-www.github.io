@@ -84,6 +84,17 @@
   };
   /* Видалення картки: з «надгробком» state.del[id], щоб синхронізація не воскресила її з іншого пристрою.
      Слова з бази лишаються у списку (без картки), власні слова прибираються повністю. */
+  /* Мінімальний markdown від ШІ: **жирний**, *курсив*, `код`. Спочатку екранування, тому HTML із відповіді не виконується. */
+  O.mdLite = function (s) {
+    return O.esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+?)\*(?![*\w])/g, '$1<i>$2</i>');
+  };
+  /* Індикатор очікування відповіді ШІ: смужка та секунди. Повертає stop(). */
+  O.wait = function (el, label, hint) {
+    var t0 = Date.now(); el.innerHTML = '<div class="waitb"><div class="waitbar"></div><div class="dim small"><span class="waitl"></span> <span class="waits">0</span> с' + (hint ? ' · ' + O.esc(hint) : '') + '</div></div>';
+    el.querySelector('.waitl').textContent = label;
+    var iv = setInterval(function () { var s = el.querySelector('.waits'); if (!s) return clearInterval(iv); s.textContent = Math.round((Date.now() - t0) / 1000); }, 500);
+    return function () { clearInterval(iv); };
+  };
   O.delWord = function (id) {
     var s = O.state; delete s.cards[id]; if (s.seenW) delete s.seenW[id];
     Object.keys(s.cache || {}).forEach(function (k) { if (s.cache[k] && s.cache[k].id === id) delete s.cache[k]; });

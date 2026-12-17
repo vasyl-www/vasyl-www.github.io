@@ -31,13 +31,17 @@
   };
   /* Запис результату в історію + автоматичний пін. Спільна точка для вкладки «Переклад» і швидкого перекладу (🌐 будь-де). */
   /* Автословник: слова з перекладу потрапляють у словник (без карток) і враховуються в читанні та генерації текстів. */
+  function autoMsg(n) {
+    var w = n % 10 === 1 && n % 100 !== 11 ? 'слово' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'слова' : 'слів');
+    return '📥 Автоматично додано в словник: ' + n + ' ' + w + ' (без карток). Вони з’являться в текстах, але не в повторенні. «＋» додає в картки з пріоритетом; вимкнути можна в Налаштуваннях.';
+  }
   O.dictFromTr = function (item) {
     if (O.state.settings.autoDict === false) return; var r = item.res, no = r.src === 'uk' ? r.translation : item.q, seen = {}, list = [], hint = (r.words || []);
     hint.concat(String(no || '').split(/[^A-Za-zÆØÅæøåÉéÈèÜüÖö'’-]+/)).forEach(function (w) { var k = String(w || '').toLowerCase(); if (k.length < 3 || seen[k]) return; seen[k] = 1; list.push(w); });
     var n = 0, todo = []; list.slice(0, 30).forEach(function (w) { var loc = O.localLookup(w); if (loc) { if (O.dictAdd(loc, { src: 'tr', ref: no })) n++; } else if (hint.some(function (x) { return String(x).toLowerCase() === w.toLowerCase(); })) todo.push(w); });
     if (r.entry && r.entry.lemma && r.entry.meanings && r.entry.meanings.length) { if (O.trAdd(r.entry, null, { dictOnly: true, src: 'tr', ref: no })) n++; todo = todo.filter(function (w) { return w.toLowerCase() !== r.entry.lemma.toLowerCase(); }); }
     item.ad = n; todo = todo.slice(0, 5);
-    function show() { var el = document.getElementById('autod'); if (el && item.ad) el.textContent = 'У словнику автоматично: ' + item.ad + ' нових слів (без карток). Кнопка «＋» додає в картки з пріоритетом.'; }
+    function show() { var el = document.getElementById('autod'); if (el && item.ad) { el.hidden = false; el.textContent = autoMsg(item.ad); } }
     var p = Promise.resolve(); todo.forEach(function (w) { p = p.then(function () { return O.trEntry(w, no).then(function (e) { if (e.lemma && e.meanings.length && O.trAdd(e, null, { dictOnly: true, src: 'tr', ref: no })) { item.ad++; show(); } }).catch(function () { /* без ШІ пропускаємо */ }); }); });
     return p.then(function () { O.save(); return item.ad; });
   };
@@ -176,10 +180,10 @@
     }
     function render(item) {
       cur = item; var r = item.res, h = '<div class="panel"><div class="dim small">' + (r.src === 'uk' ? 'укр → норв' : 'норв → укр') + '</div><div class="big">' + O.esc(r.translation) + '</div>' +
-        (r.literal ? '<div class="dim">Буквально: ' + O.esc(r.literal) + '</div>' : '') + (r.note ? '<div class="fact">' + O.esc(r.note) + '</div>' : '') +
+        (r.literal ? '<div class="dim">Буквально: ' + O.mdLite(r.literal) + '</div>' : '') + (r.note ? '<div class="fact">' + O.mdLite(r.note) + '</div>' : '') +
         '<input class="tcn" maxlength="300" placeholder="Коментар до цього перекладу (контекст, нагадування)…" value="' + O.esc(item.ctx || '') + '"><div class="row"><button class="btn ghost" data-say-t="' + (r.src === 'uk' ? 'tr' : 'q') + '">🔊 ' + (r.src === 'uk' ? 'Норвезькою' : 'Прослухати') + '</button></div></div>' + hlPanel(item);
       h += '<div class="panel"><div class="row">' + (shortPh(item) ? '<button class="btn ghost" data-addph>＋ Фразу</button>' : '') + '<button class="btn" data-addall>＋ Слова й ідіоми в картки</button><span class="dim small" id="addst"></span></div>' + (shortPh(item) ? '' : '<div class="dim small">Довге речення цілком у картки не додаю: окремо слова та ідіоми.</div>') +
-        '<div class="dim small" id="autod">' + (item.ad ? 'У словнику автоматично: ' + item.ad + ' нових слів (без карток). Кнопка «＋» додає в картки з пріоритетом.' : '') + '</div><div class="reacts" id="reacts"></div><div id="gifbox"></div></div>';
+        '<div class="autod" id="autod"' + (item.ad ? '' : ' hidden') + '>' + (item.ad ? autoMsg(item.ad) : '') + '</div><div class="reacts" id="reacts"></div><div id="gifbox"></div></div>';
       if (r.idioms.length) h += '<div class="panel"><h4 style="margin-top:0">Ідіоми й вислови</h4>' + r.idioms.map(function (i) { return '<div class="mrow"><span class="no">' + O.esc(i.no) + '</span><span class="dim">' + O.esc(i.uk) + '</span></div>'; }).join('') + '</div>';
       if (r.entry && r.entry.lemma && r.entry.meanings.length) h += entryHtml(r.entry, 'e0');
       var ws = r.words.filter(function (w) { return !r.entry || w.toLowerCase() !== r.entry.lemma.toLowerCase(); });
@@ -209,6 +213,7 @@
     /* Слова з запиту, які вже є в словнику (картки): показуємо одразу, ще до перекладу */
     function dictHits(text) {
       var toks = String(text).split(/[^A-Za-zÆØÅæøåÉéÈèÜüÖöА-Яа-яІіЇїЄєҐґ'’-]+/).filter(function (x) { return x.length > 1; }).slice(0, 8), seen = {}, out = [];
+      if (toks.length !== 1) return out; /* для фрази, ідіоми чи речення збіги окремих слів — шум */
       toks.forEach(function (t) {
         var l = t.toLowerCase(), w = O.localLookup(t) || (O.words || []).filter(function (x) { return x.uk && x.uk.toLowerCase() === l; })[0];
         if (!w || seen[w.id] || !O.card(w.id)) return; seen[w.id] = 1; out.push({ w: w, c: O.card(w.id) });
@@ -229,10 +234,10 @@
       var old = hist().filter(function (x) { return key(x.q) + '|' + key(x.ctx || '') === k; })[0];
       if (old && force !== true) { old.t = Date.now(); O.save(); banner(v, old); render(old); drawHist(); return; }
       if (old) O.state.tr = hist().filter(function (y) { return y !== old; });
-      banner(v, null); stat.textContent = 'Перекладаю…'; res.innerHTML = '';
+      banner(v, null); stat.textContent = ''; res.innerHTML = ''; var stopW = O.wait(res, 'Перекладаю…', 'ШІ відповідає 5–15 с'), gone = function () { stopW(); res.innerHTML = ''; };
       O.trTranslate(v, ctx).then(function (r) {
-        if (!r.translation) throw new Error('порожня відповідь'); var item = O.trRecord(v, r, ctx); stat.textContent = ''; render(item); drawHist();
-      }).catch(function (er) { stat.textContent = ''; res.innerHTML = '<div class="banner">' + O.esc(O.aiError(er)) + '</div>'; });
+        if (!r.translation) throw new Error('порожня відповідь'); gone(); var item = O.trRecord(v, r, ctx); stat.textContent = ''; render(item); drawHist();
+      }).catch(function (er) { stopW(); stat.textContent = ''; res.innerHTML = '<div class="banner">' + O.esc(O.aiError(er)) + '</div>'; });
     }
     root.querySelector('#tgo').onclick = go; q.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
     root.querySelector('#tclr').onclick = function () { q.value = ''; root.querySelector('#tctx').value = ''; root.querySelector('#tbn').innerHTML = ''; res.innerHTML = ''; q.focus(); };

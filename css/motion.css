@@ -212,3 +212,9 @@ body.shake-on .aifab{display:none!important}
 .syng .arc{stroke-width:1.2}
 .syng .sn.s-dc rect{stroke:#2dd4bf;stroke-opacity:.85}.syng .se.s-dc{stroke:#2dd4bf}
 .syng .sn.s-dc rect{stroke:#2dd4bf;stroke-opacity:.85}.syng .se.s-dc{stroke:#2dd4bf}
+.autod{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--accent-bg,rgba(59,130,246,.12));border:1px solid var(--accent,#3b82f6);font-size:.88em;line-height:1.4}
+.waitb{padding:10px 2px}.waitbar{height:4px;border-radius:2px;background:rgba(127,127,127,.25);overflow:hidden;position:relative;margin-bottom:6px}
+.waitbar:after{content:"";position:absolute;inset:0 auto 0 0;width:35%;background:var(--accent,#3b82f6);border-radius:2px;animation:waitslide 1.2s ease-in-out infinite}
+@keyframes waitslide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){.waitbar:after{animation:none;width:100%;opacity:.5}}
+.bub code{font-family:var(--mono,monospace);background:rgba(127,127,127,.18);padding:0 4px;border-radius:4px}

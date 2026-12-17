@@ -55,7 +55,7 @@
 
   O.renderErrLab = function (box) {
     var Q = queue(), L = LAB();
-    box.innerHTML = '<h4 style="margin-top:0">🎯 Тренажер помилок (5 хвилин)</h4><div class="dim small">У черзі сьогодні: ' + Q.q.length + ' з ' + Q.left + '. Закрито: ' + Q.retired + ' з ' + Q.total + ' (закривається після 3 правильних відповідей підряд на інтервалах 1, 3, 7 днів).' + (Q.top.length ? ' Найчастіші твої типи: ' + Q.top.map(function (k) { return O.esc(O.err.TYPES[k] || k); }).join(', ') + '.' : ' Поки журнал порожній, беру типові помилки; з часом пара «хибно → правильно» береться з твоїх.') + '</div>' +
+    box.innerHTML = '<h4 style="margin-top:0">🎯 Тренажер помилок (5 хвилин)</h4><div class="dim small">У цій сесії: ' + Q.q.length + ' вправ. Усього чекає повторення: ' + Q.left + ' (решта — у наступні сесії). Закрито назавжди: ' + Q.retired + ' з ' + Q.total + ' помилок у журналі (закривається після 3 правильних відповідей підряд на інтервалах 1, 3, 7 днів).' + (Q.top.length ? ' Найчастіші твої типи: ' + Q.top.map(function (k) { return O.esc(O.err.TYPES[k] || k); }).join(', ') + '.' : ' Поки журнал порожній, беру типові помилки; з часом пара «хибно → правильно» береться з твоїх.') + '</div>' +
       '<div class="row"><button class="btn" id="labgo"' + (Q.q.length ? '' : ' disabled') + '>' + (Q.q.length ? 'Почати' : 'На сьогодні все') + '</button></div><div id="labbody"></div>' +
       '<h4>Динаміка: чи допомагає</h4><div id="labtr">' + trend() + '</div>';
     var body = box.querySelector('#labbody'), go = box.querySelector('#labgo');

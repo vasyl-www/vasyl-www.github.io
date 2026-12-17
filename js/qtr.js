@@ -17,9 +17,9 @@
     q = String(q || '').trim(); if (!q || busy) return; if (q.length > 500) return O.toast('Максимум 500 символів');
     var out = pop.querySelector('.qt-out'), old = (O.state.tr || []).filter(function (x) { return norm(x.q) === norm(q); })[0];
     if (old) { old.t = Date.now(); O.save(); try { O.pins.addTr(q, old.res); } catch (e) { /* ignore */ } return show(old.res, q); }
-    busy = true; out.innerHTML = '<div class="dim">Перекладаю…</div>';
-    O.trTranslate(q).then(function (r) { if (!r.translation) throw new Error('порожня відповідь'); O.trRecord(q, r); show(r, q); })
-      .catch(function (e) { out.innerHTML = '<div class="banner">' + O.esc(O.aiError(e)) + '</div>'; }).then(function () { busy = false; });
+    busy = true; var stopW = O.wait(out, 'Перекладаю…');
+    O.trTranslate(q).then(function (r) { stopW(); if (!r.translation) throw new Error('порожня відповідь'); O.trRecord(q, r); show(r, q); })
+      .catch(function (e) { stopW(); out.innerHTML = '<div class="banner">' + O.esc(O.aiError(e)) + '</div>'; }).then(function () { busy = false; });
   }
   function open(text) {
     if (!pop) {

@@ -40,6 +40,8 @@
     var cb = lg.querySelector('input'); cb.checked = !!O.state.settings.legacyTabs; cb.onchange = function () { O.state.settings.legacyTabs = cb.checked; O.save(); O.rebuildNav(); };
     var ex = O.el('label', 'small dim', '<input type="checkbox" id="pex"> Просити ШІ додавати 2 приклади до нових слів (витрачає запити до твого ключа; приклади позначаються як неперевірені)'); ex.style.display = 'block'; ex.style.margin = '0 0 14px'; root.appendChild(ex);
     var ce = ex.querySelector('input'); ce.checked = !!O.state.settings.exAI; ce.onchange = function () { O.state.settings.exAI = ce.checked; O.save(); };
+    var ad = O.el('label', 'small dim', '<input type="checkbox"> Автоматично додавати слова з перекладу в словник (без карток; використовуються в текстах). Дописує до 5 додаткових запитів до ШІ на переклад.'); ad.style.display = 'block'; ad.style.margin = '0 0 14px'; root.appendChild(ad);
+    var ca = ad.querySelector('input'); ca.checked = O.state.settings.autoDict !== false; ca.onchange = function () { O.state.settings.autoDict = ca.checked; O.save(); };
     var tp = O.el('div'); root.appendChild(tp); telePanel(tp);
     O.renderAccount(root.querySelector('#pacc'));
     O.renderStats(root.querySelector('#pstats'));
