@@ -162,12 +162,13 @@
     if (id === 'gemini') base = base.filter(function (m) { return !DEAD.test(m); }).concat(base.filter(function (m) { return DEAD.test(m); }));
     function go(models, j, canDisc) {
       if (j >= models.length) return Promise.reject(fail('model', 404, 'жодна з відомих моделей не відповіла'));
-      var model = models[j]; tried[model] = 1;
+      var model = models[j]; tried[model] = 1; cut = false;
       return A[p.kind](p, mem[id].key, model, system, msgs, max).then(function (text) {
         if (!text) throw fail('empty');
         if (id === 'gemini') { disc[id] = model; if (model !== c.model) { try { K.setMeta(id, { model: model, free: c.free }); } catch (e) { /* ignore */ } } }
         O.aiLast = { provider: id, model: model, ms: Date.now() - t0, ok: true, t: Date.now() };
-        return { text: text, model: model };
+        var wasCut = cut; cut = false; if (wasCut) O.aiLast.cut = true;
+        return { text: text, model: model, cut: wasCut };
       }, function (e) {
         if (e && e.code === 'model') {
           if (j + 1 < models.length) return go(models, j + 1, canDisc);
@@ -180,19 +181,20 @@
   }
   var cool = {};   // провайдер → до коли пропускати після ліміту
   O.aiLast = null;
+  var cut = false; /* останній адаптер повідомляє, що відповідь обірвав ліміт токенів */
   var A = {
     anthropic: function (p, key, model, system, msgs, max) {
       return post(p.url, { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, { model: model, max_tokens: max, system: system, messages: msgs })
-        .then(function (j) { return (j.content || []).map(function (c) { return c.text || ''; }).join(''); });
+        .then(function (j) { cut = j.stop_reason === 'max_tokens'; return (j.content || []).map(function (c) { return c.text || ''; }).join(''); });
     },
     openai: function (p, key, model, system, msgs, max) {
       var b = { model: model, messages: [{ role: 'system', content: system }].concat(msgs) }; b[p.tokens || 'max_tokens'] = p.tokens ? max * 3 : max; if (/openrouter/.test(p.url)) b.max_tokens = max + 1500; /* моделі з «міркуванням» (ERNIE, DeepSeek…) витрачають частину ліміту на думки, інакше content порожній */
-      return post(p.url, { 'content-type': 'application/json', authorization: 'Bearer ' + key }, b).then(function (j) { var m = j.choices && j.choices[0] && j.choices[0].message; return (m && m.content) || ''; });
+      return post(p.url, { 'content-type': 'application/json', authorization: 'Bearer ' + key }, b).then(function (j) { var ch = j.choices && j.choices[0], m = ch && ch.message; cut = !!(ch && ch.finish_reason === 'length'); return (m && m.content) || ''; });
     },
     gemini: function (p, key, model, system, msgs, max) {
       var b = { systemInstruction: { parts: [{ text: system }] }, contents: msgs.map(function (m) { return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content) }] }; }), generationConfig: { maxOutputTokens: max * 3 } };
       return post(p.url + encodeURIComponent(model) + ':generateContent', { 'content-type': 'application/json', 'x-goog-api-key': key }, b)
-        .then(function (j) { var c = j.candidates && j.candidates[0]; return ((c && c.content && c.content.parts) || []).map(function (x) { return x.text || ''; }).join(''); });
+        .then(function (j) { var c = j.candidates && j.candidates[0]; cut = !!(c && c.finishReason === 'MAX_TOKENS'); return ((c && c.content && c.content.parts) || []).map(function (x) { return x.text || ''; }).join(''); });
     }
   };
   function chain() {
@@ -208,7 +210,7 @@
     function next() {
       if (i >= ids.length) return Promise.reject(last || fail('upstream'));
       var id = ids[i++], c = K.cfg(id);
-      return runProv(id, system, msgs, max || 1000).then(function (r) { return { text: r.text, gen: { provider: id, model: r.model, tier: c.free ? 'free' : 'paid' } }; }).catch(function (e) {
+      return runProv(id, system, msgs, max || 1000).then(function (r) { return { text: r.text, cut: !!r.cut, gen: { provider: id, model: r.model, tier: c.free ? 'free' : 'paid' } }; }).catch(function (e) {
         last = e; if (e && e.code) { e.provider = id; }
         if (e && e.code === 'rate') cool[id] = Date.now() + (e.retryAfter ? Math.min(300, e.retryAfter) : 60) * 1000;
         O.aiLast = { provider: id, model: c.model, ok: false, code: e && e.code, status: e && e.detail, msg: e && e.msg, t: Date.now() };

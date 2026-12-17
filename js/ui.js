@@ -113,9 +113,9 @@
     var m1 = remember('user', q, re), content = (quoted ? '[Учень відповідає на це повідомлення (' + (quoted.role === 'bot' ? 'твоє' : 'його') + '): «' + short(quoted.text, 300) + '»]\n' : '') + q.slice(0, 1000);
     hist.push({ role: 'user', content: content }); hist = hist.slice(-8); put(m1); var w = bub('bot', '…');
     if (O.mind) { O.mind.ev('translate', { tokens: tokens(q) }); if (O.rewards) O.rewards.free('ask'); }
-    O.aiG((O.lang && O.lang() === 'no' ? SYS_NO : SYS) + userCtx(), hist, 600).then(function (r) {
+    O.aiG((O.lang && O.lang() === 'no' ? SYS_NO : SYS) + userCtx(), hist, 1200).then(function (r) {
       hist.push({ role: 'assistant', content: r.text }); var m2 = remember('bot', r.text, m1.id); m2.gen = O.genLabel(r.gen); O.save();
-      w.remove(); put(m2); if (O.mind) O.mind.ev('text', { tokens: tokens(r.text).filter(function (t) { return O.localLookup(t); }).slice(0, 12) });
+      if (r.cut) m2.cut = true; w.remove(); var bb = put(m2); if (r.cut && bb && bb.querySelector) { var nt = O.el('div', 'dim small', '✂ Відповідь обірвано через ліміт довжини. <button class="btn ghost" data-cont>Продовжити</button>'); bb.appendChild(nt); nt.querySelector('[data-cont]').onclick = function () { nt.remove(); ask('Продовжи свою попередню відповідь із місця обриву, не повторюючи сказаного.'); }; } if (O.mind) O.mind.ev('text', { tokens: tokens(r.text).filter(function (t) { return O.localLookup(t); }).slice(0, 12) });
     }).catch(function (e) {
       hist.pop(); var c = CH(); c.splice(c.indexOf(m1), 1); O.save(); pop.querySelector('[data-id="' + m1.id + '"]').remove(); w.innerHTML = O.esc(O.aiError(e)) + '<div class="dim small">Додай ключ у Профіль → Налаштування → «Ключі ШІ». Безкоштовні варіанти: Gemini, DeepSeek, OpenRouter.</div>';
     }).then(function () { busy = false; });

@@ -44,8 +44,8 @@ const assert = require('assert'), path = require('path'), { chromium } = require
   await p.tap('.aipop [data-x]'); assert.strictEqual(await p.isVisible('.aipop'), false, 'віконце закривається');
   // --- ігри
   await p.evaluate(() => ORD.go('games')); await p.waitForSelector('.gm .tile'); assert.strictEqual((await p.$$('.gm .tile')).length, 5, '5 ігор');
-  await p.tap('.gm .tile >> nth=0'); await p.waitForSelector('#op .opt'); const q = await p.textContent('#q'); const right = await p.evaluate(q => { const w = ORD.words.find(x => ((x.art ? x.art + ' ' : '') + x.no) === q); return w && w.uk; }, q);
-  const opts = await p.$$eval('#op .opt', e => e.map(x => x.textContent)); assert.ok(opts.includes(right), 'серед варіантів є правильний'); const i = opts.indexOf(right); await p.tap('#op .opt >> nth=' + i); assert.strictEqual(await p.textContent('#sc'), '10', 'очки за правильну');
+  await p.tap('.gm .tile >> nth=0'); await p.waitForSelector('#op .opt'); const q = await p.textContent('#q'); const rights = await p.evaluate(q => ORD.words.filter(x => ((x.art ? x.art + ' ' : '') + x.no) === q).map(x => x.uk), q);
+  const opts = await p.$$eval('#op .opt', e => e.map(x => x.textContent)); const right = rights.find(r => opts.includes(r)); assert.ok(right, 'серед варіантів є правильний (омоніми враховано)'); const i = opts.indexOf(right); await p.tap('#op .opt >> nth=' + i); assert.strictEqual(await p.textContent('#sc'), '10', 'очки за правильну');
   await p.evaluate(() => ORD.go('games')); await p.tap('.gm .tile >> nth=3'); await p.waitForSelector('#mg .gcell'); assert.strictEqual((await p.$$('#mg .gcell')).length, 16, 'меморі 16 карток');
   await p.evaluate(() => ORD.go('games')); await p.tap('.gm .tile >> nth=2'); await p.waitForSelector('.ordle'); const len = await p.$$eval('.ordle .r:first-child .c', e => e.length); assert.ok(len >= 4 && len <= 6);
   const ans = await p.evaluate(() => { const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); const c = ORD.words.filter(w => /^[a-zæøå]{4,6}$/i.test(w.no)).sort((a, b) => a.id < b.id ? -1 : 1); return c[(d * 7919) % c.length].no.toLowerCase(); });
